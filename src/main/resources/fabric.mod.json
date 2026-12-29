@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "mace",
+  "version": "${version}",
+  "name": "Mace",
+  "description": "A client-side mace and spear utility with configurable modules and friend management.",
+  "authors": ["Mace contributors"],
+  "environment": "client",
+  "entrypoints": { "client": ["dev.mace.MaceClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
