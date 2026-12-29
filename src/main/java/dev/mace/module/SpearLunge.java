@@ -8,7 +8,7 @@ import net.minecraft.item.Items;
 
 public final class SpearLunge extends ClientModule {
 
-    private static final Item[] SPEAR_TIERS = {
+    private static final Item[] SPEARS = {
         Items.NETHERITE_SPEAR,
         Items.DIAMOND_SPEAR,
         Items.GOLDEN_SPEAR,
@@ -19,8 +19,8 @@ public final class SpearLunge extends ClientModule {
     };
 
     private int previousSlot = -1;
-    private boolean selectedByModule;
-    private long lastSelectionMs;
+    private boolean selectedByModule = false;
+    private long lastSelectionMs = 0L;
 
     public SpearLunge() {
         super("Spear Lunge");
@@ -32,35 +32,48 @@ public final class SpearLunge extends ClientModule {
 
     @Override
     public void tick(MinecraftClient client) {
-        if (client.player == null ||
-            client.world == null ||
-            client.player.isUsingItem()) {
+
+        if (!enabled()) return;
+
+        if (client.player == null || client.world == null) {
+            return;
+        }
+
+        if (client.player.isUsingItem()) {
             return;
         }
 
         int spearSlot = findBestSpearSlot(client);
 
-        if (spearSlot >= 0 &&
-            !selectedByModule &&
-            System.currentTimeMillis() - lastSelectionMs >=
-                MaceClient.CONFIG.spearHelperDelayMs) {
-
-            previousSlot =
-                client.player.getInventory().getSelectedSlot();
-
-            client.player.getInventory().setSelectedSlot(spearSlot);
-
-            selectedByModule = true;
-            lastSelectionMs = System.currentTimeMillis();
+        if (spearSlot < 0 || selectedByModule) {
+            return;
         }
+
+        long now = System.currentTimeMillis();
+
+        if (now - lastSelectionMs <
+            MaceClient.CONFIG.spearHelperDelayMs) {
+            return;
+        }
+
+        previousSlot =
+            client.player.getInventory().getSelectedSlot();
+
+        client.player.getInventory().setSelectedSlot(spearSlot);
+
+        selectedByModule = true;
+        lastSelectionMs = now;
     }
 
     private int findBestSpearSlot(MinecraftClient client) {
-        for (Item spear : SPEAR_TIERS) {
+
+        for (Item spear : SPEARS) {
+
             for (int slot = 0; slot < 9; slot++) {
 
                 if (client.player.getInventory()
                     .getStack(slot).isOf(spear)) {
+
                     return slot;
                 }
             }
@@ -70,6 +83,7 @@ public final class SpearLunge extends ClientModule {
     }
 
     public void restore(MinecraftClient client) {
+
         if (client.player != null &&
             selectedByModule &&
             previousSlot >= 0) {
